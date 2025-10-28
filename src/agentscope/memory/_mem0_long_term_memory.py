@@ -22,9 +22,11 @@ from ..tool import ToolResponse
 if TYPE_CHECKING:
     from mem0.configs.base import MemoryConfig
     from mem0.vector_stores.configs import VectorStoreConfig
+    from mem0.graphs.configs import GraphStoreConfig
 else:
     MemoryConfig = Any
     VectorStoreConfig = Any
+    GraphStoreConfig = Any
 
 
 def _create_agentscope_config_classes() -> tuple:
@@ -80,6 +82,7 @@ class Mem0LongTermMemory(LongTermMemoryBase):
         model: ChatModelBase | None = None,
         embedding_model: EmbeddingModelBase | None = None,
         vector_store_config: VectorStoreConfig | None = None,
+        graph_store_config: GraphStoreConfig | None = None,
         mem0_config: MemoryConfig | None = None,
         default_memory_type: str | None = None,
         **kwargs: Any,
@@ -115,6 +118,11 @@ class Mem0LongTermMemory(LongTermMemoryBase):
                 If mem0_config is provided, this will override the vector store
                 configuration. If mem0_config is None and this is not
                 provided, defaults to Qdrant with on_disk=True.
+            graph_store_config (`GraphStoreConfig | None`, optional):
+                The graph store config to use for the long-term memory.
+                If mem0_config is provided, this will override the graph store
+                configuration. If mem0_config is None and this is not
+                provided, defaults to Neo4j with on_disk=True.
             mem0_config (`MemoryConfig | None`, optional):
                 The mem0 config to use for the long-term memory.
                 If provided, individual
@@ -204,6 +212,10 @@ class Mem0LongTermMemory(LongTermMemoryBase):
             # provided
             if vector_store_config is not None:
                 mem0_config.vector_store = vector_store_config
+                
+                
+            if graph_store_config is not None:
+                mem0_config.graph_store = graph_store_config
 
         else:
             # Case 2: mem0_config is not provided - create new configuration
